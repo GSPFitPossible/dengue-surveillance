@@ -546,9 +546,13 @@ body {
   border-radius: 50%;
   border: 2px solid;
 }
-.legend-dot.dhf { background: var(--red); border-color: var(--red); }
-.legend-dot.df { background: var(--blue); border-color: var(--blue); }
-.legend-dot.ro { background: var(--green); border-color: var(--green); }
+.custom-case-marker {
+  background: transparent;
+  border: none;
+}
+.custom-case-marker svg {
+  filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.4));
+}
 
 .legend-radius {
   width: 20px; height: 10px;
@@ -1051,3 +1055,66 @@ body {
   cursor: pointer !important;
 }
 
+/* ============================
+   EXCEL DROP ZONE
+   ============================ */
+.excel-drop-zone {
+  border: 2.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--bg-card);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.excel-drop-zone.drag-over {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  transform: scale(1.01);
+}
+.drop-icon { font-size: 3rem; margin-bottom: 10px; line-height: 1; }
+.drop-text { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.drop-subtext { font-size: 0.82rem; color: var(--text-muted); }
+
+/* ============================
+   GPS ESTIMATED BADGE
+   ============================ */
+.gps-estimated-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(224,123,26,0.12);
+  color: var(--orange);
+  border: 1px solid rgba(224,123,26,0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ============================
+   IMPORT PREVIEW TABLE
+   ============================ */
+#excelPreviewTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+#excelPreviewTable th {
+  background: var(--blue-soft);
+  color: var(--blue);
+  padding: 6px 10px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+#excelPreviewTable td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+#excelPreviewTable tr:hover td { background: var(--bg-card-hover); }
+
+/* Toast types */
+.toast.warning { background: linear-gradient(135deg, var(--orange), #c46500); }

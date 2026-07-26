@@ -164,15 +164,20 @@ function renderDashMarkers() {
 
     // Rich tooltip
     const onsetFmt = c.onset ? formatDateTH(c.onset) : "-";
+    const estimatedBadge = c.gpsEstimated
+      ? `<span style="background:rgba(224,123,26,0.12);color:#e07b1a;border:1px solid rgba(224,123,26,0.3);padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:700">📍 คาดการณ์</span>`
+      : "";
     marker.bindTooltip(
       `<div style="font-family:'Sarabun',sans-serif;min-width:170px">
         <div style="font-weight:800;font-size:0.88rem;color:#1a202c;margin-bottom:4px">${c.name}</div>
-        <div style="display:flex;gap:4px;margin-bottom:4px">
+        <div style="display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap">
           <span style="background:${color}18;color:${color};border:1px solid ${color}55;padding:1px 8px;border-radius:999px;font-size:0.7rem;font-weight:700">${c.type}</span>
           <span style="background:#dbeafe;color:#1a8fc4;border:1px solid #93c5fd;padding:1px 8px;border-radius:999px;font-size:0.7rem;font-weight:700">ม.${c.village}</span>
+          ${estimatedBadge}
         </div>
         <div style="font-size:0.73rem;color:#4a5568">🤒 เริ่มป่วย: <b>${onsetFmt}</b></div>
         ${c.address ? `<div style="font-size:0.7rem;color:#718096;margin-top:2px">📍 ${c.address}</div>` : ""}
+        ${c.gpsEstimated ? `<div style="font-size:0.65rem;color:#e07b1a;margin-top:3px">⚠️ พิกัดนี้เป็นการคาดการณ์โดยประมาณ</div>` : ""}
         <div style="margin-top:5px;font-size:0.68rem;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:4px">🖱️ คลิกเพื่อดูรายละเอียด</div>
       </div>`,
       { permanent: false, direction: "top", offset: [0, -size - 4], opacity: 1, className: "dengue-tooltip" }
@@ -224,6 +229,9 @@ function showDashOverlay(c) {
   const color = getMarkerColor(c.type);
   const onsetFmt = c.onset ? formatDateTH(c.onset) : "-";
   const confirmFmt = c.confirm ? formatDateTH(c.confirm) : "-";
+  const estimatedNote = c.gpsEstimated
+    ? `<div style="margin-top:6px;background:rgba(224,123,26,0.1);border:1px solid rgba(224,123,26,0.25);border-radius:6px;padding:5px 10px;font-size:0.72rem;color:#e07b1a">⚠️ พิกัดนี้เป็นการ<b>คาดการณ์โดยประมาณ</b> ตามหมู่บ้าน</div>`
+    : "";
 
   let labHTML = "";
   if (c.wbc || c.plt || c.hct) {
@@ -243,6 +251,7 @@ function showDashOverlay(c) {
       <span style="background:${color}18;color:${color};border:1px solid ${color}44;padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">${c.type}</span>
       <span style="background:var(--blue-soft);color:var(--blue);border:1px solid rgba(26,143,196,0.25);padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">ม.${c.village}</span>
       ${c.cluster ? `<span style="background:var(--purple-soft);color:var(--purple);border:1px solid rgba(139,18,164,0.25);padding:2px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">🔗 ${c.cluster}</span>` : ""}
+      ${c.gpsEstimated ? `<span class="gps-estimated-badge">📍 คาดการณ์</span>` : ""}
     </div>
     <div style="font-weight:800;font-size:1.05rem;color:var(--text-primary);margin-bottom:3px">${c.name}</div>
     ${c.age ? `<div style="font-size:0.78rem;color:var(--text-secondary)">อายุ ${c.age} ปี</div>` : ""}
@@ -253,6 +262,7 @@ function showDashOverlay(c) {
       ${c.hrLink ? `<br>🔗 สัมพันธ์: ${c.hrLink}` : ""}
     </div>
     ${labHTML}
+    ${estimatedNote}
     ${c.note ? `<div style="margin-top:8px;font-size:0.75rem;color:var(--yellow);background:var(--yellow-soft);padding:6px 10px;border-radius:6px;border:1px solid rgba(196,156,0,0.2)">📌 ${c.note}</div>` : ""}
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn-table btn-view" onclick="openCaseModal('${c.id}')">📋 ดูรายละเอียด</button>
@@ -518,18 +528,23 @@ function renderMapMarkers() {
     const labLine = c.wbc
       ? `<div style="margin-top:4px;font-size:0.72rem">WBC: <b style="color:${wbcColor}">${c.wbc.toLocaleString()}</b> &middot; PLT: <b style="color:${pltColor}">${c.plt ? c.plt.toLocaleString() : "-"}</b></div>`
       : "";
+    const estimatedTag = c.gpsEstimated
+      ? `<div style="margin-top:4px;font-size:0.68rem;color:#e07b1a;background:rgba(224,123,26,0.08);padding:3px 8px;border-radius:6px;border:1px solid rgba(224,123,26,0.2)">⚠️ พิกัดคาดการณ์โดยประมาณ</div>`
+      : "";
     marker.bindTooltip(
       `<div style="font-family:'Sarabun',sans-serif;min-width:180px">
         <div style="font-weight:800;font-size:0.9rem;color:#1a202c;margin-bottom:4px">${c.name}</div>
-        <div style="display:flex;gap:5px;margin-bottom:4px">
+        <div style="display:flex;gap:5px;margin-bottom:4px;flex-wrap:wrap">
           <span style="background:${color}18;color:${color};border:1px solid ${color}55;padding:1px 8px;border-radius:999px;font-size:0.7rem;font-weight:700">${c.type}</span>
           <span style="background:#dbeafe;color:#1a8fc4;border:1px solid #93c5fd;padding:1px 8px;border-radius:999px;font-size:0.7rem;font-weight:700">ม.${c.village}</span>
           ${c.cluster ? `<span style="background:#f3e8ff;color:#8b12a4;border:1px solid #d8b4fe;padding:1px 8px;border-radius:999px;font-size:0.7rem;font-weight:700">🔗Cluster</span>` : ""}
+          ${c.gpsEstimated ? `<span style="background:rgba(224,123,26,0.12);color:#e07b1a;border:1px solid rgba(224,123,26,0.3);padding:1px 8px;border-radius:999px;font-size:0.65rem;font-weight:700">📍คาดการณ์</span>` : ""}
         </div>
         <div style="font-size:0.75rem;color:#4a5568">🤒 เริ่มป่วย: <b>${onsetFmt}</b></div>
         ${c.age ? `<div style="font-size:0.75rem;color:#4a5568">👤 อายุ ${c.age} ปี</div>` : ""}
         ${c.address ? `<div style="font-size:0.72rem;color:#718096;margin-top:2px">📍 ${c.address}</div>` : ""}
         ${labLine}
+        ${estimatedTag}
         <div style="margin-top:6px;font-size:0.7rem;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:4px">🖱️ คลิกเพื่อดูรายละเอียดเพิ่มเติม</div>
       </div>`,
       {
@@ -662,10 +677,15 @@ function showMapOverlay(c) {
     </div>`;
   }
 
+  const estimatedNoteMap = c.gpsEstimated
+    ? `<div style="margin-top:6px;background:rgba(224,123,26,0.08);border:1px solid rgba(224,123,26,0.25);border-radius:6px;padding:5px 10px;font-size:0.72rem;color:#e07b1a">⚠️ พิกัดนี้เป็นการ<b>คาดการณ์โดยประมาณ</b> ตามหมู่บ้าน</div>`
+    : "";
+
   content.innerHTML = `
     <div style="margin-bottom:10px;">
       <span style="background:${color}22;color:${color};border:1px solid ${color}44;padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:700">${c.type}</span>
       <span style="background:var(--blue-soft);color:var(--blue);border:1px solid rgba(76,201,240,0.3);padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:700;margin-left:6px">ม.${c.village}</span>
+      ${c.gpsEstimated ? `<span class="gps-estimated-badge" style="margin-left:6px">📍 คาดการณ์</span>` : ""}
     </div>
     <div style="font-weight:800;font-size:1rem;margin-bottom:4px">${c.name}</div>
     ${c.age ? `<div style="font-size:0.78rem;color:var(--text-secondary)">อายุ ${c.age} ปี</div>` : ""}
@@ -676,6 +696,7 @@ function showMapOverlay(c) {
       ${c.cluster ? `<br>🔗 Cluster: ${c.cluster}` : ""}
     </div>
     ${labHTML}
+    ${estimatedNoteMap}
     ${c.note ? `<div style="margin-top:8px;font-size:0.75rem;color:var(--yellow);background:var(--yellow-soft);padding:6px 10px;border-radius:6px">📌 ${c.note}</div>` : ""}
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn-table btn-view" onclick="openCaseModal('${c.id}')">ดูรายละเอียด</button>
@@ -925,6 +946,9 @@ function editCase(id) {
   document.getElementById("f_school").value = c.school || "";
   document.getElementById("f_tel").value = c.tel || "";
   document.getElementById("f_cluster").value = c.cluster || "";
+  document.getElementById("f_hospital").value = c.hospital || "";
+  document.getElementById("f_hrLink").value = c.hrLink || "";
+  document.getElementById("f_status").value = c.status || "active";
   document.getElementById("f_wbc").value = c.wbc || "";
   document.getElementById("f_plt").value = c.plt || "";
   document.getElementById("f_hct").value = c.hct || "";
@@ -954,6 +978,8 @@ function saveCase(e) {
     school: document.getElementById("f_school").value.trim(),
     tel: document.getElementById("f_tel").value.trim(),
     cluster: document.getElementById("f_cluster").value.trim(),
+    hospital: document.getElementById("f_hospital").value.trim(),
+    hrLink: document.getElementById("f_hrLink").value.trim(),
     wbc: parseFloat(document.getElementById("f_wbc").value) || null,
     plt: parseFloat(document.getElementById("f_plt").value) || null,
     hct: parseFloat(document.getElementById("f_hct").value) || null,
@@ -963,8 +989,8 @@ function saveCase(e) {
     lat: parseFloat(document.getElementById("f_lat").value) || null,
     lng: parseFloat(document.getElementById("f_lng").value) || null,
     note: document.getElementById("f_note").value.trim(),
-    hrLink: "",
-    status: "active",
+    status: document.getElementById("f_status").value || "active",
+    gpsEstimated: !document.getElementById("f_lat").value && !document.getElementById("f_lng").value ? true : false,
   };
 
   upsertCase(caseData);
@@ -977,6 +1003,9 @@ function saveCase(e) {
   // Refresh maps
   if (map) { renderMapMarkers(); renderMapCaseList(); }
   if (dashMap) renderDashMarkers();
+
+  // ไปที่แท็บ cases
+  switchTab("cases");
 }
 
 function confirmDeleteCase(id, name) {
@@ -1014,4 +1043,288 @@ function showToast(msg, type = "success") {
   toast.textContent = msg;
   toast.className = `toast show ${type}`;
   setTimeout(() => toast.classList.remove("show"), 3000);
+}
+
+// ====================================================
+//  IMPORT EXCEL FUNCTIONS
+// ====================================================
+
+// SheetJS CDN — โหลด lazy เมื่อต้องใช้งาน
+let XLSX_lib = null;
+let pendingImportRows = [];
+
+function loadSheetJS(callback) {
+  if (XLSX_lib) { callback(); return; }
+  const script = document.createElement("script");
+  script.src = "https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js";
+  script.onload = () => { XLSX_lib = window.XLSX; callback(); };
+  script.onerror = () => showToast("❌ โหลดไลบรารี Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต", "error");
+  document.head.appendChild(script);
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("excelDropZone").classList.add("drag-over");
+}
+
+function handleDragLeave(e) {
+  document.getElementById("excelDropZone").classList.remove("drag-over");
+}
+
+function handleExcelDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById("excelDropZone").classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  processExcelFile(file);
+}
+
+function handleExcelFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  processExcelFile(file);
+  e.target.value = "";
+}
+
+function processExcelFile(file) {
+  const name = file.name.toLowerCase();
+  if (!name.endsWith(".xlsx") && !name.endsWith(".xls") && !name.endsWith(".csv")) {
+    showToast("⚠️ กรุณาเลือกไฟล์ .xlsx, .xls หรือ .csv", "error");
+    return;
+  }
+  loadSheetJS(() => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX_lib.read(data, { type: "array", cellDates: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX_lib.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        if (rows.length < 2) {
+          showToast("⚠️ ไฟล์ไม่มีข้อมูล", "error");
+          return;
+        }
+
+        // หา header row (แถวแรกที่ไม่ใช่แถวที่ 1 ถ้าแถว 2 เป็น subheader)
+        const headers = rows[0];
+        const dataRows = rows.slice(1).filter(r => r.some(c => c !== ""));
+
+        pendingImportRows = parseExcelRows(headers, dataRows);
+
+        if (pendingImportRows.length === 0) {
+          showToast("⚠️ ไม่พบข้อมูลที่สามารถนำเข้าได้", "error");
+          return;
+        }
+
+        showImportPreview(pendingImportRows);
+        showToast(`✅ พบข้อมูล ${pendingImportRows.length} รายการ`, "success");
+      } catch (err) {
+        showToast("❌ อ่านไฟล์ไม่สำเร็จ: " + err.message, "error");
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function parseExcelRows(headers, dataRows) {
+  // หาดัชนีคอลัมน์หลักโดยใช้ keyword matching
+  function findCol(...keywords) {
+    return headers.findIndex(h => {
+      if (!h) return false;
+      const hStr = String(h).toLowerCase();
+      return keywords.some(k => hStr.includes(k));
+    });
+  }
+
+  const iSeq      = findCol("ลำดับ", "ที่");
+  const iPrefix   = findCol("คำนำหน้า", "prefix");
+  const iFirst    = findCol("ชื่อ");
+  const iLast     = findCol("สกุล", "นามสกุล");
+  const iAge      = findCol("อายุ");
+  const iDx       = findCol("dx", "วินิจฉัย", "ประเภท");
+  const iAdmit    = findCol("admit", "opd", "refer");
+  const iHospital = findCol("รพ", "hospital");
+  const iAddr     = findCol("ที่อยู่", "บ้านเลข", "เลขที่");
+  const iVillage  = findCol("หมู่");
+  const iTambon   = findCol("ตำบล");
+  const iSchool   = findCol("โรงเรียน", "ทำงาน", "school");
+  const iCI       = findCol("ci");
+  const iOnset    = findCol("เริ่มป่วย", "onset");
+  const iConfirm  = findCol("พบแพทย์", "dx", "confirm");
+
+  // หลีกเลี่ยงให้ iDx และ iConfirm ไม่ซ้ำกัน
+  const iDxFinal = iDx >= 0 ? iDx : -1;
+  const iConfirmFinal = (iConfirm >= 0 && iConfirm !== iDx) ? iConfirm : -1;
+
+  const results = [];
+  const existingCases = loadCases();
+
+  dataRows.forEach(row => {
+    const seq = String(row[iSeq] || "").trim();
+    if (!seq || seq.match(/^(ป่วย|ไม่|sepsis|ลำดับ)/i)) return;  // ข้ามแถวพิเศษ
+
+    const prefix = iPrefix >= 0 ? String(row[iPrefix] || "").trim() : "";
+    const firstName = iFirst >= 0 ? String(row[iFirst] || "").trim() : "";
+    const lastName  = iLast >= 0 ? String(row[iLast] || "").trim() : "";
+    if (!firstName && !lastName) return;
+
+    const fullName = [prefix, firstName, lastName].filter(Boolean).join("").trim();
+
+    // เช็คซ้ำ (ชื่อตรงกัน)
+    const isDuplicate = existingCases.some(c =>
+      c.name.replace(/\s/g,"") === fullName.replace(/\s/g,"")
+    );
+
+    const age     = iAge >= 0 ? (parseInt(row[iAge]) || null) : null;
+    const dx      = iDxFinal >= 0 ? String(row[iDxFinal] || "").trim().replace(/\s+/g," ") : "";
+    const village = iVillage >= 0 ? String(row[iVillage] || "").trim() : "";
+    const tambon  = iTambon >= 0 ? String(row[iTambon] || "").trim() : "";
+    const addr    = iAddr >= 0 ? String(row[iAddr] || "").trim() : "";
+    const school  = iSchool >= 0 ? String(row[iSchool] || "").trim() : "";
+    const hospital = iHospital >= 0 ? String(row[iHospital] || "").trim() : "";
+    const ci      = iCI >= 0 ? String(row[iCI] || "").trim() : "";
+
+    // แปลงวันที่
+    const onsetRaw = iOnset >= 0 ? row[iOnset] : "";
+    const confirmRaw = iConfirmFinal >= 0 ? row[iConfirmFinal] : "";
+
+    const onset   = parseDateFromExcel(onsetRaw);
+    const confirm = parseDateFromExcel(confirmRaw);
+
+    // แปลง DX type
+    let type = "DF";
+    const dxUpper = dx.toUpperCase();
+    if (dxUpper.includes("DHF")) type = "DHF";
+    else if (dxUpper.includes("R/O") || dxUpper.includes("RULE")) type = "R/O DF";
+    else type = "DF";
+
+    // GPS ประมาณจากหมู่
+    const villageKey = village ? String(village) : "";
+    const coords = VILLAGE_COORDS[villageKey] || [MAP_CENTER[0], MAP_CENTER[1]];
+    // เพิ่ม jitter เล็กน้อยเพื่อไม่ซ้อนกัน
+    const jLat = (Math.random() - 0.5) * 0.002;
+    const jLng = (Math.random() - 0.5) * 0.002;
+
+    results.push({
+      id: generateId() + "_" + seq,
+      name: fullName,
+      age,
+      village: villageKey,
+      type,
+      onset,
+      confirm,
+      address: addr ? `${addr} ม.${village} ${tambon}` : `ม.${village} ${tambon}`,
+      hospital,
+      school,
+      tel: "",
+      cluster: "",
+      hrLink: "",
+      wbc: null, plt: null, hct: null,
+      ns1: "", igm: "", igg: "",
+      lat: coords[0] + jLat,
+      lng: coords[1] + jLng,
+      gpsEstimated: true,
+      note: `นำเข้าจาก Excel | ลำดับ ${seq}${ci ? " | CI: " + ci : ""}`,
+      status: "active",
+      _isDuplicate: isDuplicate,
+    });
+  });
+
+  return results;
+}
+
+function parseDateFromExcel(val) {
+  if (!val) return "";
+  // Excel date serial number
+  if (typeof val === "number" && val > 1000) {
+    const d = XLSX_lib.SSF.parse_date_code(val);
+    if (d) {
+      const year = d.y > 2500 ? d.y - 543 : d.y; // แปลง พ.ศ. → ค.ศ.
+      return `${year}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`;
+    }
+  }
+  if (val instanceof Date) {
+    const year = val.getFullYear() > 2500 ? val.getFullYear() - 543 : val.getFullYear();
+    return `${year}-${String(val.getMonth()+1).padStart(2,"0")}-${String(val.getDate()).padStart(2,"0")}`;
+  }
+  // Text formats: DD/MM/YYYY หรือ DD/MM/BBBB
+  const str = String(val).trim();
+  const m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    let year = parseInt(m[3]);
+    if (year > 2400) year -= 543; // พ.ศ. → ค.ศ.
+    return `${year}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  }
+  return "";
+}
+
+function showImportPreview(rows) {
+  const preview = document.getElementById("excelPreview");
+  const tableDiv = document.getElementById("excelPreviewTable");
+  const newCount = rows.filter(r => !r._isDuplicate).length;
+  const dupCount = rows.filter(r => r._isDuplicate).length;
+
+  let html = `<div style="margin-bottom:8px;font-size:0.82rem">
+    <span style="color:var(--green);font-weight:700">✅ ใหม่: ${newCount} ราย</span>
+    ${dupCount > 0 ? `<span style="color:var(--orange);font-weight:700;margin-left:12px">⚠️ ซ้ำ (จะข้าม): ${dupCount} ราย</span>` : ""}
+  </div>`;
+
+  html += `<table>
+    <thead><tr>
+      <th>ชื่อ-นามสกุล</th><th>อายุ</th><th>หมู่</th><th>DX</th><th>วันเริ่มป่วย</th><th>รพ.</th><th>สถานะ</th>
+    </tr></thead><tbody>`;
+
+  rows.forEach(r => {
+    const dup = r._isDuplicate ? `style="opacity:0.5;text-decoration:line-through"` : "";
+    const dupLabel = r._isDuplicate ? `<span style="color:var(--orange);font-size:0.7rem"> ⚠️ซ้ำ</span>` : "";
+    html += `<tr ${dup}>
+      <td>${r.name}${dupLabel}</td>
+      <td>${r.age || "-"}</td>
+      <td>${r.village ? "ม."+r.village : "-"}</td>
+      <td>${r.type}</td>
+      <td>${r.onset ? formatDateTH(r.onset) : "-"}</td>
+      <td style="font-size:0.72rem">${r.hospital || "-"}</td>
+      <td><span style="color:var(--orange);font-size:0.7rem">📍คาดการณ์</span></td>
+    </tr>`;
+  });
+
+  html += "</tbody></table>";
+  tableDiv.innerHTML = html;
+  preview.style.display = "block";
+
+  // scroll ลงหา preview
+  preview.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function confirmImportExcel() {
+  const toImport = pendingImportRows.filter(r => !r._isDuplicate);
+  if (toImport.length === 0) {
+    showToast("⚠️ ไม่มีเคสใหม่ที่จะนำเข้า", "warning");
+    return;
+  }
+
+  let cases = loadCases();
+  toImport.forEach(r => {
+    const { _isDuplicate, ...caseData } = r;
+    cases.push(caseData);
+  });
+  saveCases(cases);
+
+  showToast(`✅ นำเข้าสำเร็จ ${toImport.length} เคส`, "success");
+  cancelImportExcel();
+  renderDashboard();
+  renderTimeline("all");
+  renderCasesTable();
+  if (map) { renderMapMarkers(); renderMapCaseList(); }
+  if (dashMap) renderDashMarkers();
+  switchTab("cases");
+}
+
+function cancelImportExcel() {
+  document.getElementById("excelPreview").style.display = "none";
+  document.getElementById("excelPreviewTable").innerHTML = "";
+  pendingImportRows = [];
 }

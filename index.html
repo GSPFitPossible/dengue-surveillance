@@ -189,8 +189,15 @@
             <option value="all">ทุกหมู่</option>
             <option value="1">ม.1</option>
             <option value="2">ม.2</option>
+            <option value="3">ม.3</option>
+            <option value="4">ม.4</option>
+            <option value="5">ม.5</option>
             <option value="6">ม.6</option>
             <option value="7">ม.7</option>
+            <option value="8">ม.8</option>
+            <option value="9">ม.9</option>
+            <option value="10">ม.10</option>
+            <option value="11">ม.11</option>
           </select>
         </div>
       </div>
@@ -282,6 +289,21 @@
               <label>Cluster (วงระบาด)</label>
               <input type="text" id="f_cluster" placeholder="เช่น คลองตาซิ่ว ม.7" />
             </div>
+            <div class="form-group">
+              <label>รพ./สถานพยาบาล</label>
+              <input type="text" id="f_hospital" placeholder="เช่น รพ.สต.หนองตาคง" />
+            </div>
+            <div class="form-group">
+              <label>สัมพันธ์เคส (HR Link)</label>
+              <input type="text" id="f_hrLink" placeholder="ชื่อเคสที่สัมพันธ์กัน" />
+            </div>
+            <div class="form-group">
+              <label>สถานะเคส</label>
+              <select id="f_status">
+                <option value="active">อยู่ระหว่างติดตาม (Active)</option>
+                <option value="recovered">หายแล้ว/ฟื้นตัว</option>
+              </select>
+            </div>
           </div>
 
           <!-- Lab Values -->
@@ -350,6 +372,27 @@
             <button type="button" class="btn-secondary" onclick="resetForm()">🔄 ล้างฟอร์ม</button>
           </div>
         </form>
+
+        <!-- Import Excel Section -->
+        <div class="form-header" style="margin-top:32px;border-top:1px solid var(--border);padding-top:24px">
+          <h2>📂 นำเข้าข้อมูลจาก Excel</h2>
+          <p>ลากไฟล์ .xlsx หรือเลือกไฟล์เพื่อนำเข้าเคสหลายรายพร้อมกัน</p>
+        </div>
+        <div id="excelDropZone" class="excel-drop-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleExcelDrop(event)">
+          <div class="drop-icon">📄</div>
+          <div class="drop-text">ลากไฟล์ Excel (.xlsx) มาวางที่นี่</div>
+          <div class="drop-subtext">หรือคลิกเพื่อเลือกไฟล์</div>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelFileSelect(event)" />
+          <button class="btn-secondary" style="margin-top:12px" onclick="document.getElementById('excelFileInput').click()">📂 เลือกไฟล์ Excel</button>
+        </div>
+        <div id="excelPreview" style="display:none;margin-top:16px">
+          <div class="form-section-title">👁️ ตัวอย่างข้อมูลที่จะนำเข้า</div>
+          <div id="excelPreviewTable" class="cases-table-wrapper" style="max-height:300px"></div>
+          <div class="form-actions" style="margin-top:12px">
+            <button class="btn-primary" id="importConfirmBtn" onclick="confirmImportExcel()">✅ ยืนยันนำเข้า</button>
+            <button class="btn-secondary" onclick="cancelImportExcel()">❌ ยกเลิก</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
