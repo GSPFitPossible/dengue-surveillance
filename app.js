@@ -35,6 +35,14 @@ const THAI_MONTH_OPTIONS = [
   ["10", "ต.ค. (10)"], ["11", "พ.ย. (11)"], ["12", "ธ.ค. (12)"],
 ];
 
+const TAMBON_OPTIONS = ["หนองตาคง", "เทพนิมิต", "คลองใหญ่", "ทับไทร", "โป่งน้ำร้อน"];
+
+function getCaseTambon(c) {
+  if (c.tambon) return c.tambon;
+  const m = (c.address || "").match(/ต\.([^\s]+)/);
+  return m ? m[1] : "";
+}
+
 function initDxMonthSelects() {
   ["dashDxFrom", "dashDxTo", "mapDxFrom", "mapDxTo", "dxFromFilter", "dxToFilter"].forEach(id => {
     const sel = document.getElementById(id);
@@ -43,6 +51,16 @@ function initDxMonthSelects() {
       const opt = document.createElement("option");
       opt.value = val;
       opt.textContent = label;
+      sel.appendChild(opt);
+    });
+  });
+  ["dashTambonFilter", "tambonFilter"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    TAMBON_OPTIONS.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = "ต." + t;
       sel.appendChild(opt);
     });
   });
@@ -113,9 +131,19 @@ function switchTab(tab) {
 // ====================================================
 //  DASHBOARD
 // ====================================================
+function resetDashFilters() {
+  const tEl = document.getElementById("dashTambonFilter");
+  if (tEl) tEl.value = "all";
+  resetDxRange("dashDxFrom", "dashDxTo", renderDashboard);
+}
+
 function renderDashboard() {
   const allCases = loadCases();
-  const cases = getDxFilteredCases(allCases, "dashDxFrom", "dashDxTo");
+  const tambonVal = document.getElementById("dashTambonFilter")?.value || "all";
+  let cases = getDxFilteredCases(allCases, "dashDxFrom", "dashDxTo");
+  if (tambonVal !== "all") {
+    cases = cases.filter(c => getCaseTambon(c) === tambonVal);
+  }
   const total = cases.length;
   const active = cases.filter(c => c.status === "active").length;
   const caseIds = new Set(cases.map(c => c.id));
@@ -824,13 +852,15 @@ function renderCasesTable() {
     const pltClass = c.plt ? (c.plt < 100000 ? "lab-low" : "lab-normal") : "";
 
     const dxMonth = c.confirm && c.confirm.length >= 7 ? c.confirm.slice(5, 7) : "";
+    const tambon = getCaseTambon(c);
 
     tbody.innerHTML += `
-      <tr data-dx-month="${dxMonth}">
+      <tr data-dx-month="${dxMonth}" data-tambon="${tambon}">
         <td style="color:var(--text-secondary);font-weight:700">${idx + 1}</td>
         <td style="font-weight:600">${c.name}</td>
         <td>${c.age || "-"}</td>
         <td><span class="badge badge-village">ม.${c.village}</span></td>
+        <td>${tambon ? `<span class="badge badge-village">ต.${tambon}</span>` : "-"}</td>
         <td>${typeBadge}</td>
         <td>${c.onset ? formatDateTH(c.onset) : "-"}</td>
         <td>${c.confirm ? formatDateTH(c.confirm) : "-"}</td>
@@ -855,7 +885,7 @@ function renderCasesTable() {
 function filterCases() {
   const search = document.getElementById("caseSearch")?.value.toLowerCase() || "";
   const typeFilter = document.getElementById("caseFilter")?.value || "all";
-  const villageFilter = document.getElementById("villageFilter")?.value || "all";
+  const tambonFilter = document.getElementById("tambonFilter")?.value || "all";
   const dxFrom = document.getElementById("dxFromFilter")?.value || "all";
   const dxTo = document.getElementById("dxToFilter")?.value || "all";
 
@@ -863,10 +893,10 @@ function filterCases() {
   rows.forEach(row => {
     const text = row.textContent.toLowerCase();
     const typeMatch = typeFilter === "all" || text.includes(typeFilter.toLowerCase());
-    const villageMatch = villageFilter === "all" || text.includes(`ม.${villageFilter}`);
+    const tambonMatch = tambonFilter === "all" || row.dataset.tambon === tambonFilter;
     const dxMonthMatch = matchesMonthStr(row.dataset.dxMonth || "", dxFrom, dxTo);
     const searchMatch = !search || text.includes(search);
-    row.style.display = (typeMatch && villageMatch && dxMonthMatch && searchMatch) ? "" : "none";
+    row.style.display = (typeMatch && tambonMatch && dxMonthMatch && searchMatch) ? "" : "none";
   });
 }
 

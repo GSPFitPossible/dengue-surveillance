@@ -60,6 +60,9 @@
     <!-- ===== TAB: DASHBOARD ===== -->
     <section class="tab-content active" id="content-dashboard">
       <div class="cases-controls" style="margin-bottom:14px;justify-content:flex-end">
+        <select id="dashTambonFilter" class="filter-select" onchange="renderDashboard()">
+          <option value="all">ทุกตำบล</option>
+        </select>
         <span style="font-size:0.85rem;font-weight:600;color:var(--text-secondary)">📅 ช่วงเดือน วันที่ DX:</span>
         <select id="dashDxFrom" class="filter-select" onchange="renderDashboard()">
           <option value="all">ตั้งแต่เดือน (ทั้งหมด)</option>
@@ -68,7 +71,7 @@
         <select id="dashDxTo" class="filter-select" onchange="renderDashboard()">
           <option value="all">ถึงเดือน (ทั้งหมด)</option>
         </select>
-        <button type="button" class="map-ctrl-btn" style="padding:7px 12px;font-size:0.8rem" onclick="resetDxRange('dashDxFrom','dashDxTo',renderDashboard)">รีเซ็ต</button>
+        <button type="button" class="map-ctrl-btn" style="padding:7px 12px;font-size:0.8rem" onclick="resetDashFilters()">รีเซ็ต</button>
       </div>
       <!-- Summary Cards -->
       <div class="stats-grid">
@@ -172,26 +175,15 @@
       <div class="cases-header">
         <h2>📋 ข้อมูลเคสทั้งหมด</h2>
         <div class="cases-controls">
-          <input type="text" id="caseSearch" class="search-input" placeholder="🔍 ค้นหาชื่อ, หมู่, ประเภท..." oninput="filterCases()" />
+          <input type="text" id="caseSearch" class="search-input" placeholder="🔍 ค้นหาชื่อ, ตำบล, หมู่, ประเภท..." oninput="filterCases()" />
           <select id="caseFilter" class="filter-select" onchange="filterCases()">
             <option value="all">ทุกประเภท</option>
             <option value="DHF">DHF</option>
             <option value="DF">DF</option>
             <option value="R/O DF">R/O DF</option>
           </select>
-          <select id="villageFilter" class="filter-select" onchange="filterCases()">
-            <option value="all">ทุกหมู่</option>
-            <option value="1">ม.1</option>
-            <option value="2">ม.2</option>
-            <option value="3">ม.3</option>
-            <option value="4">ม.4</option>
-            <option value="5">ม.5</option>
-            <option value="6">ม.6</option>
-            <option value="7">ม.7</option>
-            <option value="8">ม.8</option>
-            <option value="9">ม.9</option>
-            <option value="10">ม.10</option>
-            <option value="11">ม.11</option>
+          <select id="tambonFilter" class="filter-select" onchange="filterCases()">
+            <option value="all">ทุกตำบล</option>
           </select>
           <select id="dxFromFilter" class="filter-select" onchange="filterCases()">
             <option value="all">DX ตั้งแต่เดือน</option>
@@ -209,6 +201,7 @@
               <th>ชื่อ-นามสกุล</th>
               <th>อายุ</th>
               <th>หมู่</th>
+              <th>ตำบล</th>
               <th>ประเภท</th>
               <th>เริ่มป่วย</th>
               <th>พบเชื้อ</th>
