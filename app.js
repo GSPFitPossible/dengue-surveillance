@@ -33,8 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderDashboard();
   renderTimeline("all");
   renderCasesTable();
-  // Dashboard map — short delay for DOM paint
-  setTimeout(() => initDashMap(), 200);
 });
 
 function updateCurrentDate() {
