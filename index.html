@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบเฝ้าระวังโรคไข้เลือดออก – ต.หนองตาคง</title>
-  <meta name="description" content="ระบบติดตามและเฝ้าระวังเคสโรคไข้เลือดออก ตำบลหนองตาคง อำเภอโป่งน้ำร้อน จังหวัดจันทบุรี" />
+  <title>ระบบเฝ้าระวังไข้เลือดออก – อ.โป่งน้ำร้อน</title>
+  <meta name="description" content="ระบบติดตามและเฝ้าระวังเคสโรคไข้เลือดออก อำเภอโป่งน้ำร้อน จังหวัดจันทบุรี" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -18,8 +18,8 @@
       <div class="header-left">
         <div class="header-icon">🦟</div>
         <div class="header-text">
-          <h1>ระบบเฝ้าระวังไข้เลือดออก</h1>
-          <p>ต.หนองตาคง · อ.โป่งน้ำร้อน · จ.จันทบุรี</p>
+          <h1>ระบบเฝ้าระวังไข้เลือดออก อำเภอโป่งน้ำร้อน</h1>
+          <p>อ.โป่งน้ำร้อน · จ.จันทบุรี</p>
         </div>
       </div>
       <div class="header-right">
@@ -59,6 +59,17 @@
   <main class="app-main">
     <!-- ===== TAB: DASHBOARD ===== -->
     <section class="tab-content active" id="content-dashboard">
+      <div class="cases-controls" style="margin-bottom:14px;justify-content:flex-end">
+        <span style="font-size:0.85rem;font-weight:600;color:var(--text-secondary)">📅 ช่วงเดือน วันที่ DX:</span>
+        <select id="dashDxFrom" class="filter-select" onchange="renderDashboard()">
+          <option value="all">ตั้งแต่เดือน (ทั้งหมด)</option>
+        </select>
+        <span style="font-size:0.85rem;color:var(--text-secondary)">ถึง</span>
+        <select id="dashDxTo" class="filter-select" onchange="renderDashboard()">
+          <option value="all">ถึงเดือน (ทั้งหมด)</option>
+        </select>
+        <button type="button" class="map-ctrl-btn" style="padding:7px 12px;font-size:0.8rem" onclick="resetDxRange('dashDxFrom','dashDxTo',renderDashboard)">รีเซ็ต</button>
+      </div>
       <!-- Summary Cards -->
       <div class="stats-grid">
         <div class="stat-card stat-total">
@@ -128,6 +139,18 @@
             <div class="legend-item" style="display:flex;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" style="margin-right:8px"><circle cx="12" cy="12" r="10" fill="#666"/></svg> R/O DF</div>
             <div class="legend-item"><span class="legend-radius"></span> รัศมี 100 เมตร</div>
           </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border);background:#f8fafc">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">📅 ช่วงเดือน วันที่ DX</div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <select id="mapDxFrom" class="filter-select" style="flex:1;min-width:110px;padding:6px 8px;font-size:0.78rem" onchange="applyMapDxFilter()">
+                <option value="all">ตั้งแต่เดือน</option>
+              </select>
+              <span style="font-size:0.75rem;color:var(--text-secondary)">–</span>
+              <select id="mapDxTo" class="filter-select" style="flex:1;min-width:110px;padding:6px 8px;font-size:0.78rem" onchange="applyMapDxFilter()">
+                <option value="all">ถึงเดือน</option>
+              </select>
+            </div>
+          </div>
           <div class="map-case-list" id="mapCaseList"></div>
           <div class="map-controls">
             <button class="map-ctrl-btn" onclick="resetMapView()">🔄 รีเซ็ตมุมมอง</button>
@@ -169,6 +192,12 @@
             <option value="9">ม.9</option>
             <option value="10">ม.10</option>
             <option value="11">ม.11</option>
+          </select>
+          <select id="dxFromFilter" class="filter-select" onchange="filterCases()">
+            <option value="all">DX ตั้งแต่เดือน</option>
+          </select>
+          <select id="dxToFilter" class="filter-select" onchange="filterCases()">
+            <option value="all">DX ถึงเดือน</option>
           </select>
         </div>
       </div>

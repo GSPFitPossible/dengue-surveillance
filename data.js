@@ -1,14 +1,22 @@
 // ============================================================
 //  data.js — Dengue Case Database (LocalStorage + seed data)
-//  ต.หนองตาคง, อ.โป่งน้ำร้อน, จ.จันทบุรี
+//  อ.โป่งน้ำร้อน, จ.จันทบุรี
 //  อัปเดตข้อมูลทั้งหมดจากไฟล์ "เคส DF 69.xlsx" (45 เคส)
 // ============================================================
 
-// Base GPS center: Nong Ta Khong subdistrict area
-const MAP_CENTER = [12.9580, 102.1910];
+// Base GPS center: Pong Nam Ron District area
+const MAP_CENTER = [12.9600, 102.3000];
 
-// Approximate GPS coordinates per village / location
-// (Fine-tuned around Nong Ta Khong, Pong Nam Ron, Chanthaburi)
+// Approximate GPS coordinates per tambon in Pong Nam Ron
+const TAMBON_COORDS = {
+  "หนองตาคง": [12.9580, 102.1910],
+  "เทพนิมิต": [13.0024, 102.4510],
+  "คลองใหญ่": [12.9800, 102.3500],
+  "ทับไทร": [13.0045, 102.2813],
+  "โป่งน้ำร้อน": [12.9058, 102.2628],
+};
+
+// Approximate GPS coordinates per village in Nong Ta Khong
 const VILLAGE_COORDS = {
   "1": [12.9620, 102.1870],
   "2": [12.9565, 102.1830],
@@ -45,8 +53,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9582,
-        "lng":  102.196,
+        "lat":  12.9812,
+        "lng":  102.35,
         "gpsEstimated":  true,
         "note":  "ลำดับ 1 | ต.คลองใหญ่",
         "status":  "recovered"
@@ -71,8 +79,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9582,
-        "lng":  102.1963,
+        "lat":  12.9807,
+        "lng":  102.3516,
         "gpsEstimated":  true,
         "note":  "ลำดับ 2 | ต.คลองใหญ่",
         "status":  "recovered"
@@ -97,8 +105,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9492,
-        "lng":  102.188,
+        "lat":  12.907,
+        "lng":  102.2628,
         "gpsEstimated":  true,
         "note":  "ลำดับ 3 | DX: DF0 | ต.โป่งน้ำร้อน",
         "status":  "recovered"
@@ -123,8 +131,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9568,
-        "lng":  102.183,
+        "lat":  13.0036,
+        "lng":  102.451,
         "gpsEstimated":  true,
         "note":  "ลำดับ sepsis | DX: R/O | ต.เทพนิมิต",
         "status":  "recovered"
@@ -152,7 +160,7 @@ const SEED_CASES = [
         "lat":  12.9542,
         "lng":  102.19,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 4",
+        "note":  "ลำดับ 4 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -178,7 +186,7 @@ const SEED_CASES = [
         "lat":  12.9622,
         "lng":  102.187,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 5",
+        "note":  "ลำดับ 5 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -204,7 +212,7 @@ const SEED_CASES = [
         "lat":  12.9502,
         "lng":  102.194,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 6",
+        "note":  "ลำดับ 6 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -227,10 +235,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9502,
-        "lng":  102.1943,
+        "lat":  12.9501,
+        "lng":  102.1942,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 7",
+        "note":  "ลำดับ 7 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -253,10 +261,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9497,
-        "lng":  102.1944,
+        "lat":  12.9498,
+        "lng":  102.1943,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 8",
+        "note":  "ลำดับ 8 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -279,10 +287,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9542,
-        "lng":  102.1903,
+        "lat":  12.9541,
+        "lng":  102.1902,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 9",
+        "note":  "ลำดับ 9 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -305,10 +313,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9494,
+        "lat":  12.9496,
         "lng":  102.1939,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 10",
+        "note":  "ลำดับ 10 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -332,9 +340,9 @@ const SEED_CASES = [
         "igm":  "",
         "igg":  "",
         "lat":  12.9567,
-        "lng":  102.1833,
+        "lng":  102.183,
         "gpsEstimated":  true,
-        "note":  "DX: R/O",
+        "note":  "DX: R/O | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -357,10 +365,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9562,
-        "lng":  102.1834,
+        "lat":  12.9566,
+        "lng":  102.1832,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 11",
+        "note":  "ลำดับ 11 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -383,10 +391,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9559,
-        "lng":  102.1829,
+        "lat":  12.9563,
+        "lng":  102.1833,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 12",
+        "note":  "ลำดับ 12 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -409,10 +417,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9563,
-        "lng":  102.1823,
+        "lat":  12.9561,
+        "lng":  102.1829,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 13",
+        "note":  "ลำดับ 13 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -435,8 +443,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9537,
-        "lng":  102.1904,
+        "lat":  12.9065,
+        "lng":  102.2644,
         "gpsEstimated":  true,
         "note":  "ลำดับ 14 | DX: DHF refer | ต.โป่งน้ำร้อน",
         "status":  "recovered"
@@ -461,10 +469,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9498,
-        "lng":  102.1933,
+        "lat":  12.9499,
+        "lng":  102.1935,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 15",
+        "note":  "ลำดับ 15 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -487,10 +495,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9571,
-        "lng":  102.1824,
+        "lat":  12.9564,
+        "lng":  102.1825,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 16",
+        "note":  "ลำดับ 16 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -513,10 +521,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9574,
-        "lng":  102.1833,
+        "lat":  12.957,
+        "lng":  102.1827,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 17",
+        "note":  "ลำดับ 17 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -539,8 +547,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9492,
-        "lng":  102.1883,
+        "lat":  13.0057,
+        "lng":  102.2813,
         "gpsEstimated":  true,
         "note":  "ลำดับ 18 | ต.ทับไทร",
         "status":  "recovered"
@@ -565,10 +573,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9622,
-        "lng":  102.1873,
+        "lat":  12.9621,
+        "lng":  102.1872,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 19",
+        "note":  "ลำดับ 19 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -591,10 +599,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9617,
-        "lng":  102.1874,
+        "lat":  12.9618,
+        "lng":  102.1873,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 20",
+        "note":  "ลำดับ 20 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -617,8 +625,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9567,
-        "lng":  102.1841,
+        "lat":  13.0052,
+        "lng":  102.2829,
         "gpsEstimated":  true,
         "note":  "ลำดับ 21 | ต.ทับไทร",
         "status":  "recovered"
@@ -643,8 +651,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9462,
-        "lng":  102.192,
+        "lat":  12.9043,
+        "lng":  102.2645,
         "gpsEstimated":  true,
         "note":  "ลำดับ 22 | ต.โป่งน้ำร้อน",
         "status":  "recovered"
@@ -669,10 +677,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9614,
+        "lat":  12.9616,
         "lng":  102.1869,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 23",
+        "note":  "ลำดับ 23 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -695,8 +703,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9487,
-        "lng":  102.1884,
+        "lat":  13.003,
+        "lng":  102.283,
         "gpsEstimated":  true,
         "note":  "ลำดับ 24 | ต.ทับไทร",
         "status":  "recovered"
@@ -721,8 +729,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9618,
-        "lng":  102.1863,
+        "lat":  13.0018,
+        "lng":  102.2804,
         "gpsEstimated":  true,
         "note":  "ลำดับ 25 | ต.ทับไทร",
         "status":  "recovered"
@@ -747,8 +755,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9555,
-        "lng":  102.1837,
+        "lat":  13.0031,
+        "lng":  102.4526,
         "gpsEstimated":  true,
         "note":  "ลำดับ 26 | ต.เทพนิมิต",
         "status":  "recovered"
@@ -773,8 +781,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9484,
-        "lng":  102.1879,
+        "lat":  12.9785,
+        "lng":  102.3517,
         "gpsEstimated":  true,
         "note":  "ลำดับ 27 | ต.คลองใหญ่",
         "status":  "recovered"
@@ -799,8 +807,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9553,
-        "lng":  102.1824,
+        "lat":  13.0009,
+        "lng":  102.4527,
         "gpsEstimated":  true,
         "note":  "ลำดับ 28 | ต.เทพนิมิต",
         "status":  "recovered"
@@ -825,10 +833,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9626,
-        "lng":  102.1864,
+        "lat":  12.9619,
+        "lng":  102.1865,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 29",
+        "note":  "ลำดับ 29 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -851,10 +859,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9565,
-        "lng":  102.1816,
+        "lat":  12.957,
+        "lng":  102.1834,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 30",
+        "note":  "ลำดับ 30 | ต.หนองตาคง",
         "status":  "recovered"
     },
     {
@@ -877,8 +885,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9506,
-        "lng":  102.1934,
+        "lat":  12.9997,
+        "lng":  102.4501,
         "gpsEstimated":  true,
         "note":  "ลำดับ 31 | ต.เทพนิมิต",
         "status":  "recovered"
@@ -903,8 +911,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9577,
-        "lng":  102.1964,
+        "lat":  12.9612,
+        "lng":  102.3,
         "gpsEstimated":  true,
         "note":  "ลำดับ 32",
         "status":  "recovered"
@@ -929,8 +937,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9629,
-        "lng":  102.1873,
+        "lat":  12.9773,
+        "lng":  102.3491,
         "gpsEstimated":  true,
         "note":  "ลำดับ 33 | ต.คลองใหญ่",
         "status":  "active"
@@ -955,8 +963,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9509,
-        "lng":  102.1943,
+        "lat":  13.002,
+        "lng":  102.4477,
         "gpsEstimated":  true,
         "note":  "ลำดับ 34 | ต.เทพนิมิต",
         "status":  "active"
@@ -981,10 +989,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9579,
-        "lng":  102.1823,
+        "lat":  12.9564,
+        "lng":  102.1837,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 35",
+        "note":  "ลำดับ 35 | ต.หนองตาคง",
         "status":  "active"
     },
     {
@@ -1007,8 +1015,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9502,
-        "lng":  102.1951,
+        "lat":  13.0058,
+        "lng":  102.449,
         "gpsEstimated":  true,
         "note":  "ลำดับ 36 | ต.เทพนิมิต",
         "status":  "active"
@@ -1036,7 +1044,7 @@ const SEED_CASES = [
         "lat":  12.9612,
         "lng":  102.195,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 37",
+        "note":  "ลำดับ 37 | ต.หนองตาคง",
         "status":  "active"
     },
     {
@@ -1059,8 +1067,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9488,
-        "lng":  102.1873,
+        "lat":  12.9796,
+        "lng":  102.3467,
         "gpsEstimated":  true,
         "note":  "ลำดับ 38 | ต.คลองใหญ่",
         "status":  "active"
@@ -1085,10 +1093,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9612,
-        "lng":  102.1953,
+        "lat":  12.9611,
+        "lng":  102.1952,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 39",
+        "note":  "ลำดับ 39 | ต.หนองตาคง",
         "status":  "active"
     },
     {
@@ -1111,10 +1119,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9574,
-        "lng":  102.1959,
+        "lat":  12.9582,
+        "lng":  102.196,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 40",
+        "note":  "ลำดับ 40 | ต.หนองตาคง",
         "status":  "active"
     },
     {
@@ -1137,8 +1145,8 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.949,
-        "lng":  102.1947,
+        "lat":  13.006,
+        "lng":  102.4536,
         "gpsEstimated":  true,
         "note":  "ลำดับ 41 | ต.เทพนิมิต",
         "status":  "active"
@@ -1163,10 +1171,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9578,
-        "lng":  102.1953,
+        "lat":  12.9581,
+        "lng":  102.1962,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 42 | DX: R/ODF เป็น common cold",
+        "note":  "ลำดับ 42 | DX: R/ODF เป็น common cold | ต.หนองตาคง",
         "status":  "active"
     },
     {
@@ -1189,10 +1197,10 @@ const SEED_CASES = [
         "ns1":  "",
         "igm":  "",
         "igg":  "",
-        "lat":  12.9607,
-        "lng":  102.1954,
+        "lat":  12.9608,
+        "lng":  102.1953,
         "gpsEstimated":  true,
-        "note":  "ลำดับ 43",
+        "note":  "ลำดับ 43 | ต.หนองตาคง",
         "status":  "active"
     }
 ];
@@ -1241,8 +1249,8 @@ const VILLAGE_SUMMARY = computeVillageSummary();
 // ====================================================
 //  LocalStorage helpers
 // ====================================================
-// v5: ลบข้อมูลเก่าออกและอัปเดตใหม่ทั้งหมดจาก เคส DF 69.xlsx
-const LS_KEY = "dengue_cases_2569_v5";
+// v6: ใช้พิกัดตามตำบลจริงทั่ว อ.โป่งน้ำร้อน จาก เคส DF 69.xlsx
+const LS_KEY = "dengue_cases_2569_v6";
 
 function loadCases() {
   try {

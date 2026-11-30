@@ -28,7 +28,55 @@ let dashSelectedPulse = null;
 // ====================================================
 //  INIT
 // ====================================================
+const THAI_MONTH_OPTIONS = [
+  ["01", "ม.ค. (01)"], ["02", "ก.พ. (02)"], ["03", "มี.ค. (03)"],
+  ["04", "เม.ย. (04)"], ["05", "พ.ค. (05)"], ["06", "มิ.ย. (06)"],
+  ["07", "ก.ค. (07)"], ["08", "ส.ค. (08)"], ["09", "ก.ย. (09)"],
+  ["10", "ต.ค. (10)"], ["11", "พ.ย. (11)"], ["12", "ธ.ค. (12)"],
+];
+
+function initDxMonthSelects() {
+  ["dashDxFrom", "dashDxTo", "mapDxFrom", "mapDxTo", "dxFromFilter", "dxToFilter"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    THAI_MONTH_OPTIONS.forEach(([val, label]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function matchesMonthStr(m, fromVal, toVal) {
+  if ((!fromVal || fromVal === "all") && (!toVal || toVal === "all")) return true;
+  if (!m) return false;
+  const from = fromVal && fromVal !== "all" ? fromVal : "01";
+  const to = toVal && toVal !== "all" ? toVal : "12";
+  const minM = from <= to ? from : to;
+  const maxM = from <= to ? to : from;
+  return m >= minM && m <= maxM;
+}
+
+function getDxFilteredCases(cases, fromId, toId) {
+  const fromVal = document.getElementById(fromId)?.value || "all";
+  const toVal = document.getElementById(toId)?.value || "all";
+  return cases.filter(c => {
+    const m = c.confirm && c.confirm.length >= 7 ? c.confirm.slice(5, 7) : "";
+    return matchesMonthStr(m, fromVal, toVal);
+  });
+}
+
+function resetDxRange(fromId, toId, cb) {
+  const fromEl = document.getElementById(fromId);
+  const toEl = document.getElementById(toId);
+  if (fromEl) fromEl.value = "all";
+  if (toEl) toEl.value = "all";
+  if (cb) cb();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initDxMonthSelects();
   updateCurrentDate();
   renderDashboard();
   renderTimeline("all");
@@ -66,16 +114,19 @@ function switchTab(tab) {
 //  DASHBOARD
 // ====================================================
 function renderDashboard() {
-  const cases = loadCases();
+  const allCases = loadCases();
+  const cases = getDxFilteredCases(allCases, "dashDxFrom", "dashDxTo");
   const total = cases.length;
   const active = cases.filter(c => c.status === "active").length;
+  const caseIds = new Set(cases.map(c => c.id));
+  const matchingClusters = CLUSTERS.filter(cl => cl.cases.some(id => caseIds.has(id)));
 
   document.getElementById("statTotal").textContent = total;
   document.getElementById("statActive").textContent = active;
-  document.getElementById("statCluster").textContent = CLUSTERS.length;
-  document.getElementById("alertText").textContent = `กำลังติดตาม ${total} เคส`;
+  document.getElementById("statCluster").textContent = matchingClusters.length;
+  document.getElementById("alertText").textContent = `กำลังติดตาม ${allCases.length} เคส`;
 
-  renderClusterList();
+  renderClusterList(caseIds);
   renderActivityLog();
 
   // Refresh dash map markers if already initialised
@@ -303,15 +354,23 @@ function toggleDashRadius() {
   });
 }
 
-function renderClusterList() {
+function renderClusterList(filteredIds) {
   const container = document.getElementById("clusterList");
   if (!container) return;
   container.innerHTML = "";
-  CLUSTERS.forEach(cl => {
+  const list = filteredIds
+    ? CLUSTERS.filter(cl => cl.cases.some(id => filteredIds.has(id)))
+    : CLUSTERS;
+  if (list.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-muted);font-size:0.85rem;padding:8px 0">ไม่พบกลุ่มระบาดในช่วงเดือนที่เลือก</div>`;
+    return;
+  }
+  list.forEach(cl => {
+    const count = filteredIds ? cl.cases.filter(id => filteredIds.has(id)).length : cl.cases.length;
     container.innerHTML += `
       <div class="cluster-item" style="border-left-color:${cl.color}">
         <div class="cluster-name">🔗 ${cl.name}</div>
-        <div class="cluster-cases">${cl.cases.length} เคส — ${cl.description}</div>
+        <div class="cluster-cases">${count} เคส — ${cl.description}</div>
       </div>`;
   });
 }
@@ -407,7 +466,7 @@ function initMap() {
 
   map = L.map("dengueMap", {
     center: MAP_CENTER,
-    zoom: 14,
+    zoom: 11,
     zoomControl: true,
   });
 
@@ -468,7 +527,7 @@ function getMarkerIcon(type, color, hover, selected) {
 }
 
 function renderMapMarkers() {
-  const cases = loadCases();
+  const cases = getDxFilteredCases(loadCases(), "mapDxFrom", "mapDxTo");
 
   // Clear old layers
   markers.forEach(m => map.removeLayer(m));
@@ -617,10 +676,16 @@ function selectMapMarker(c, markerLayer, radius, color) {
   selectedPulseLayer._pulseInterval = pulseInterval;
 }
 
+function applyMapDxFilter() {
+  closeMapOverlay();
+  if (map) renderMapMarkers();
+  renderMapCaseList();
+}
+
 function renderMapCaseList() {
   const container = document.getElementById("mapCaseList");
   if (!container) return;
-  const cases = loadCases();
+  const cases = getDxFilteredCases(loadCases(), "mapDxFrom", "mapDxTo");
   container.innerHTML = `<div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:8px">รายชื่อเคส (${cases.length} ราย)</div>`;
   cases.forEach(c => {
     const color = getCaseColor(c.id);
@@ -723,7 +788,7 @@ function closeMapOverlay() {
 }
 
 function resetMapView() {
-  if (map) map.flyTo(MAP_CENTER, 14, { duration: 1 });
+  if (map) map.flyTo(MAP_CENTER, 11, { duration: 1 });
   closeMapOverlay();
 }
 
@@ -758,8 +823,10 @@ function renderCasesTable() {
     const wbcClass = c.wbc ? (c.wbc < 4000 ? "lab-low" : "lab-normal") : "";
     const pltClass = c.plt ? (c.plt < 100000 ? "lab-low" : "lab-normal") : "";
 
+    const dxMonth = c.confirm && c.confirm.length >= 7 ? c.confirm.slice(5, 7) : "";
+
     tbody.innerHTML += `
-      <tr>
+      <tr data-dx-month="${dxMonth}">
         <td style="color:var(--text-secondary);font-weight:700">${idx + 1}</td>
         <td style="font-weight:600">${c.name}</td>
         <td>${c.age || "-"}</td>
@@ -782,20 +849,24 @@ function renderCasesTable() {
         </td>
       </tr>`;
   });
+  filterCases();
 }
 
 function filterCases() {
   const search = document.getElementById("caseSearch")?.value.toLowerCase() || "";
   const typeFilter = document.getElementById("caseFilter")?.value || "all";
   const villageFilter = document.getElementById("villageFilter")?.value || "all";
+  const dxFrom = document.getElementById("dxFromFilter")?.value || "all";
+  const dxTo = document.getElementById("dxToFilter")?.value || "all";
 
   const rows = document.querySelectorAll("#casesTableBody tr");
   rows.forEach(row => {
     const text = row.textContent.toLowerCase();
     const typeMatch = typeFilter === "all" || text.includes(typeFilter.toLowerCase());
     const villageMatch = villageFilter === "all" || text.includes(`ม.${villageFilter}`);
+    const dxMonthMatch = matchesMonthStr(row.dataset.dxMonth || "", dxFrom, dxTo);
     const searchMatch = !search || text.includes(search);
-    row.style.display = (typeMatch && villageMatch && searchMatch) ? "" : "none";
+    row.style.display = (typeMatch && villageMatch && dxMonthMatch && searchMatch) ? "" : "none";
   });
 }
 
