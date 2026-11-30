@@ -54,7 +54,7 @@ function initDxMonthSelects() {
       sel.appendChild(opt);
     });
   });
-  ["dashTambonFilter", "tambonFilter"].forEach(id => {
+  ["dashTambonFilter", "tambonFilter", "f_tambon"].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     TAMBON_OPTIONS.forEach(t => {
@@ -1038,6 +1038,7 @@ function editCase(id) {
   document.getElementById("f_name").value = c.name || "";
   document.getElementById("f_age").value = c.age || "";
   document.getElementById("f_village").value = c.village || "";
+  document.getElementById("f_tambon").value = getCaseTambon(c) || "";
   document.getElementById("f_type").value = c.type || "";
   document.getElementById("f_onset").value = c.onset || "";
   document.getElementById("f_confirm").value = c.confirm || "";
@@ -1065,11 +1066,24 @@ function saveCase(e) {
   e.preventDefault();
 
   const id = document.getElementById("f_id").value || generateId();
+  const villageVal = document.getElementById("f_village").value;
+  const tambonVal = document.getElementById("f_tambon").value;
+  let latVal = parseFloat(document.getElementById("f_lat").value) || null;
+  let lngVal = parseFloat(document.getElementById("f_lng").value) || null;
+  const gpsEstimated = !latVal && !lngVal;
+  if (gpsEstimated) {
+    const fallback = (tambonVal === "หนองตาคง" && VILLAGE_COORDS[villageVal])
+      || (typeof TAMBON_COORDS !== "undefined" && TAMBON_COORDS[tambonVal])
+      || MAP_CENTER;
+    latVal = fallback[0];
+    lngVal = fallback[1];
+  }
   const caseData = {
     id,
     name: document.getElementById("f_name").value.trim(),
     age: parseInt(document.getElementById("f_age").value) || null,
-    village: document.getElementById("f_village").value,
+    village: villageVal,
+    tambon: tambonVal,
     type: document.getElementById("f_type").value,
     onset: document.getElementById("f_onset").value,
     confirm: document.getElementById("f_confirm").value,
@@ -1085,11 +1099,11 @@ function saveCase(e) {
     ns1: document.getElementById("f_ns1").value,
     igm: document.getElementById("f_igm").value,
     igg: document.getElementById("f_igg").value,
-    lat: parseFloat(document.getElementById("f_lat").value) || null,
-    lng: parseFloat(document.getElementById("f_lng").value) || null,
+    lat: latVal,
+    lng: lngVal,
     note: document.getElementById("f_note").value.trim(),
     status: document.getElementById("f_status").value || "active",
-    gpsEstimated: !document.getElementById("f_lat").value && !document.getElementById("f_lng").value ? true : false,
+    gpsEstimated,
   };
 
   upsertCase(caseData);
